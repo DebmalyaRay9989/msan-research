@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msan-research"
+version = "0.1.0"
+description = "Frozen ordinal threshold diagnostics and experimental candidate fitting"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{name = "Debmalya Ray"}]
+dependencies = ["numpy>=2.3,<3"]
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-DOCS"]
+
+[project.scripts]
+msan-research = "msan_research.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["msan_research"]
