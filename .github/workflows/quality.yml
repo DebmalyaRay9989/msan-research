@@ -44,10 +44,17 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: latest
+          activate-environment: builder
+          channels: conda-forge
+          python-version: '3.12'
       - name: Build and test the published 0.1.0 source
+        shell: bash -el {0}
         run: |
-          "$CONDA/bin/conda" create -y -p "$RUNNER_TEMP/tools" --override-channels -c conda-forge conda-build
-          "$CONDA/bin/conda" run -p "$RUNNER_TEMP/tools" --no-capture-output conda-build recipe --override-channels -c conda-forge --no-anaconda-upload --output-folder "$PWD/out"
+          conda install -y --override-channels -c conda-forge conda-build
+          conda-build recipe --override-channels -c conda-forge --no-anaconda-upload --output-folder "$PWD/out"
           cd out/noarch
           sha256sum msan-research-0.1.0-* > SHA256SUMS.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

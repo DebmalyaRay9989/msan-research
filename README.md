@@ -1,21 +1,36 @@
-# M-SAN Research 0.1.0
+# M-SAN Research
 
 Debmalya Ray · IIIT Bangalore
 
 M-SAN Research evaluates five-level ordinal predictions and fits candidate threshold offsets using frozen logits and gradient norms. The package includes the adaptive, ACPO and hybrid search routines from stage 6F.6B.
 
-## Install and run
+[![Package checks](https://github.com/DebmalyaRay9989/msan-research/actions/workflows/quality.yml/badge.svg)](https://github.com/DebmalyaRay9989/msan-research/actions/workflows/quality.yml)
+[PyPI](https://pypi.org/project/msan-research/) · [Releases](https://github.com/DebmalyaRay9989/msan-research/releases)
 
+## Install the stable release
 
-From this directory in a clean Python 3.12 or 3.13 environment run
+Use Python 3.12 or later and NumPy 2.3 through 2.x.
 
 ```shell
-python -m pip install .
-python -m unittest -v test_package
+python -m pip install msan-research==0.1.0
 msan-research demo
 ```
 
-The demo uses five synthetic observations. Expected counts are five correct and 4, 3, 2, 1 above the respective radii.
+The five synthetic observations give five correct predictions. Counts above the four radii are 4, 3, 2 and 1 respectively.
+
+## Evaluate a JSON file in the development version
+
+Install the checkout with `python -m pip install .` and run `python -m unittest -v test_package`. The development CLI adds `msan-research evaluate predictions.json`. Use `-` for standard input. Save this example as UTF-8 JSON.
+
+```json
+{
+  "logits": [[0.5, -0.5, -1.5, -2.5], [0.5, -0.5, -1.5, -2.5]],
+  "labels": [2, 3],
+  "gradients": [5, 5]
+}
+```
+
+Both rows predict level 2. The first row is correct and has margin 0.1. Equality at radius 0.1 fails the strict comparison. The second row is incorrect. The overall counts are `{"n": 2, "correct": 1, "above": [1, 1, 0, 0]}`. Divide by `n` for rates across all observations. The output also reports each true level. A level with zero observations has an undefined rate.
 
 ## Evaluate held-out predictions
 
