@@ -1,0 +1,65 @@
+name: Verify public Conda installation
+on:
+  push:
+    branches: [verify-conda-channel-010]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Inspect public metadata and verify artifact
+        shell: python
+        run: |
+          import json, hashlib, urllib.request as u
+          name = "msan-research-0.1.0-py_0.conda"
+          channel = "https://conda.anaconda.org/debmalya.ray9989/"
+          for prefix in ["noarch/", "label/main/noarch/"]:
+              try:
+                  with u.urlopen(channel+prefix+"repodata.json", timeout=30) as response:
+                      data = json.load(response)
+                  print(prefix, data.get("packages.conda", {}).get(name, "absent"), flush=True)
+              except Exception as e:
+                  print(prefix, str(e))
+          try:
+              files = json.load(u.urlopen("https://api.anaconda.org/package/debmalya.ray9989/msan-research", timeout=30))["files"]
+              print([(f["basename"], f.get("labels")) for f in files])
+          except Exception as e:
+              print(str(e))
+          content = u.urlopen(channel+"noarch/"+name, timeout=30).read()
+          digest = hashlib.sha256(content).hexdigest()
+          print(digest)
+          assert digest == "c8b7709417412d73315829ca2e9b3fa3ad13524ab1204d3357834708c9f27a84"
+          open(name, "wb").write(content)
+      - uses: conda-incubator/setup-miniconda@fc2d68f6413eb2d87b895e92f8584b5b94a10167
+        with:
+          miniforge-version: latest
+          activate-environment: verify
+          channels: conda-forge
+          python-version: '3.12'
+      - name: Solve by name and verify the installed source
+        id: channel
+        shell: pwsh
+        run: |
+          conda install -y --override-channels -c https://conda.anaconda.org/debmalya.ray9989 -c conda-forge msan-research=0.1.0
+          if ($LASTEXITCODE) { throw 'Name lookup failed' }
+          python -c "import json,sys,pathlib; d=json.loads(next((pathlib.Path(sys.prefix)/'conda-meta').glob('msan-research-*.json')).read_text()); print(d['url'], d['sha256']); assert d['sha256']=='c8b7709417412d73315829ca2e9b3fa3ad13524ab1204d3357834708c9f27a84'"
+      - name: Test verified binary if channel solve fails
+        if: failure() && steps.channel.outcome == 'failure'
+        shell: pwsh
+        run: |
+          conda install -y --override-channels -c conda-forge 'numpy>=2.3,<3'
+          if ($LASTEXITCODE) { throw 'NumPy install failed' }
+          conda install --offline -y ./msan-research-0.1.0-py_0.conda
+      - name: Exercise all policies and the CLI
+        if: always() && steps.channel.outcome != 'skipped'
+        shell: pwsh
+        run: |
+          python -m unittest -v test_package
+          if ($LASTEXITCODE) { throw 'Package tests failed' }
+          msan-research demo
