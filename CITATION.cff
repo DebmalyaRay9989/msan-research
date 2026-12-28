@@ -2,8 +2,21 @@ cff-version: 1.2.0
 message: "Please cite the software version used in your analysis."
 title: "M-SAN Research"
 type: software
-version: "0.1.0"
+repository-code: "https://github.com/DebmalyaRay9989/msan-research"
 authors:
   - family-names: Ray
     given-names: Debmalya
     affiliation: IIIT Bangalore
+abstract: >-
+  M-SAN Research evaluates five-level ordinal predictions using frozen logits
+  and gradient norms. It reports local margin diagnostics at four radii
+  and fits candidate threshold offsets for held-out evaluation.
+keywords:
+  - ordinal classification
+  - threshold optimization
+  - machine learning
+  - robustness evaluation
+license:
+  - MIT
+  - CC-BY-4.0
+url: "https://pypi.org/project/msan-research/"
