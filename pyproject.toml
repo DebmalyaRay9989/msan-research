@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msan-research"
-version = "0.1.0"
-description = "Frozen ordinal threshold diagnostics and experimental candidate fitting"
+version = "0.2.0rc1"
+description = "Ordinal margin diagnostics and experimental five-component shift monitoring"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{name = "Debmalya Ray"}]
@@ -18,4 +18,12 @@ msan-research = "msan_research.__main__:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-packages = ["msan_research"]
+packages = ["msan_research", "msan_research.monitoring"]
+
+[project.optional-dependencies]
+monitoring = ["scipy>=1.15,<2", "scikit-learn==1.8.0"]
+
+[project.urls]
+Repository = "https://github.com/DebmalyaRay9989/msan-research"
+Issues = "https://github.com/DebmalyaRay9989/msan-research/issues"
+Changelog = "https://github.com/DebmalyaRay9989/msan-research/blob/main/CHANGELOG.md"
