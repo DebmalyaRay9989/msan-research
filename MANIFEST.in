@@ -1,1 +1,2 @@
 include test_package.py CITATION.cff
+include test_monitoring.py CHANGELOG.md VALIDATION.md
