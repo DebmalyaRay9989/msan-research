@@ -44,3 +44,29 @@ class PackageTests(unittest.TestCase):
         for mode in (-1, 6, True):
             with self.assertRaises(ValueError):
                 api.fit_candidate(self.x, self.y, self.g, mode)
+
+
+class SummaryTests(unittest.TestCase):
+    def test_counts_at_boundary_and_missing_levels(self):
+        from msan_research.__main__ import summarize
+        data = dict(logits=[[.5, -.5, -1.5, -2.5]] * 2, labels=[2, 3], gradients=[5, 5])
+        summary = summarize(data)
+        self.assertEqual(summary["overall"], dict(n=2, correct=1, above=[1, 1, 0, 0]))
+        self.assertEqual(summary["by_level"]["1"], dict(n=0, correct=0, above=[0]*4))
+        self.assertEqual(summary["by_level"]["3"]["correct"], 0)
+        data["offsets"] = [1]*4
+        self.assertEqual(summarize(data)["by_level"]["3"]["correct"], 1)
+
+    def test_cli(self):
+        import json
+        import subprocess
+        import sys
+        args = [sys.executable, "-m", "msan_research", "evaluate", "-"]
+        data = dict(logits=[[0, -1, -2, -3]], labels=[1], gradients=[1])
+        output = subprocess.check_output(args, input=json.dumps(data), text=True)
+        self.assertEqual(json.loads(output)["overall"]["correct"], 1)
+        data["offset"] = [1]*4
+        result = subprocess.run(args, input=json.dumps(data), capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("Unexpected field", result.stderr)

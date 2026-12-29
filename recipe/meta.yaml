@@ -1,0 +1,35 @@
+package:
+  name: msan-research
+  version: "0.1.0"
+source:
+  url: https://files.pythonhosted.org/packages/source/m/msan-research/msan_research-0.1.0.tar.gz
+  sha256: db52f69b68e12b68a85586a956682fe1730eb23fb5b0f884ea2adf22f6ab652a
+build:
+  number: 0
+  noarch: python
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -v"
+  entry_points:
+    - msan-research = msan_research.__main__:main
+requirements:
+  host:
+    - python 3.12
+    - pip
+    - setuptools >=77
+    - wheel
+  run:
+    - python >=3.12
+    - numpy >=2.3,<3
+test:
+  imports:
+    - msan_research
+  source_files:
+    - test_package.py
+  commands:
+    - python -m unittest -v test_package
+    - msan-research demo
+about:
+  license: MIT AND CC-BY-4.0
+  license_file:
+    - LICENSE
+    - LICENSE-DOCS
+  summary: Frozen ordinal threshold diagnostics and candidate fitting

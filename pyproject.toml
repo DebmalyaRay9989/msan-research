@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msan-research"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Frozen ordinal threshold diagnostics and experimental candidate fitting"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -19,3 +19,8 @@ msan-research = "msan_research.__main__:main"
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages = ["msan_research"]
+
+[project.urls]
+Repository = "https://github.com/DebmalyaRay9989/msan-research"
+Issues = "https://github.com/DebmalyaRay9989/msan-research/issues"
+Releases = "https://github.com/DebmalyaRay9989/msan-research/releases"
