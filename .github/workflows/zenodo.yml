@@ -3,6 +3,11 @@ on:
   push:
     branches: [zenodo-citation]
   workflow_dispatch:
+    inputs:
+      lookup_tag:
+        description: Optional release tag for the DOI lookup only
+        required: false
+        type: string
   release:
     types: [published]
 permissions:
@@ -22,9 +27,10 @@ jobs:
       - name: Look up public Zenodo DOIs in DataCite
         shell: python
         env:
-          RELEASE: ${{ github.event.release.tag_name }}
+          RELEASE: ${{ github.event.release.tag_name || inputs.lookup_tag || '' }}
         run: |
           import json, os, time
+          from urllib.error import HTTPError, URLError
           from urllib.parse import urlencode, urlparse
           from urllib.request import urlopen
 
@@ -32,11 +38,24 @@ jobs:
           tag = os.environ["RELEASE"]
           query = urlencode({"query": '"github.com/' + repo + '" OR titles.title:"M-SAN Research"', "page[size]": 100})
           results = {}
-          for attempt in range(6 if tag else 1):
+          available = False
+          for attempt in range(4):
               if attempt:
-                  time.sleep(40)
-              with urlopen("https://api.datacite.org/dois?" + query, timeout=25) as response:
-                  records = json.load(response)["data"]
+                  time.sleep((10, 25, 45)[attempt - 1])
+              try:
+                  with urlopen("https://api.datacite.org/dois?" + query, timeout=25) as response:
+                      records = json.load(response)["data"]
+                  if not isinstance(records, list):
+                      raise ValueError("Unexpected DataCite response")
+              except HTTPError as exc:
+                  if exc.code not in (408, 429, 500, 502, 503, 504):
+                      raise
+                  print(f"DataCite attempt {attempt + 1}: HTTP {exc.code}")
+                  continue
+              except (TimeoutError, URLError, ConnectionError) as exc:
+                  print(f"DataCite attempt {attempt + 1}: {type(exc).__name__}")
+                  continue
+              available = True
               for record in records:
                   a = record["attributes"]
                   if not record["id"].startswith("10.5281/zenodo.") or a["state"] != "findable":
@@ -51,12 +70,15 @@ jobs:
                       if tag and path[2:] not in (["tree", tag], ["releases", "tag", tag]):
                           continue
                       results[record["id"]] = parsed.path
-              if results:
+              if results or not tag:
                   break
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               for doi, path in sorted(results.items()):
                   print(doi, path)
                   print(f"- [{doi}](https://doi.org/{doi}) for `{path}`", file=summary)
-              if not results:
+              if not available:
+                  print("::warning::DataCite unavailable after four attempts. DOI status unknown.")
+                  print("**DOI lookup unavailable.** Registration remains unconfirmed.", file=summary)
+              elif not results:
                   print("::warning::No matching public Zenodo DOI found in DataCite. Check the Zenodo dashboard and indexing status.")
                   print("No repository-linked DOI confirmed. Check Zenodo for pending or manual records.", file=summary)
