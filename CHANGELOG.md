@@ -2,6 +2,15 @@
 
 ## 0.2.0rc4 · Proposed
 
+### Additional RC4 verification evidence
+
+- Record Windows source and installed-wheel regression results.
+- Record the synthetic benchmark and evidence fingerprints.
+- Document numerical implementation audit preparation.
+- Clarify the limits of maintainer-reported verification.
+- Preserve existing algorithms and candidate version.
+
+
 - Add grouped evaluation and holdout reports with synthetic CSV examples.
 - Add experimental exact and hybrid comparisons of stored binary64 scores. The top-level evaluator keeps its existing behavior.
 - Add tests for strict equality, sub-ULP offsets, threshold crossing and overflow. Include the source verification script and type information.

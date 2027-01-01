@@ -164,3 +164,26 @@ corresponding to the software version used.
 ## Exact ordinal evaluation
 
 Use the opt-in msan_research.exact_ordinal.evaluate with method="exact" or method="hybrid". These compare the stored binary64 inputs. The default top-level evaluator is separate. Run python -m unittest -v test_exact_candidate to check strict equality, small positive offsets and rejection of invalid inputs. This diagnostic does not establish global model robustness. This candidate is under review.
+
+<!-- RC4-PUB1-BEGIN -->
+
+## Additional Windows verification
+
+M-SAN Research 0.2.0rc4 was locally evaluated on
+Windows with Python 3.13.11 and NumPy 2.6.0.
+
+| Verification | Result |
+|---|---:|
+| Source regression | 34/34 |
+| Installed-wheel regression | 34/34 |
+| Synthetic benchmark rows | 100,000 |
+| Boolean checks | 1,000,000 |
+| Observed mismatches | 0 |
+
+See the [verification evidence](evidence/0.2.0rc4/README.md)
+and structured verification summary for provenance and limitations.
+
+These are maintainer-reported local checks.
+Independent review and the full numerical audit remain pending.
+
+<!-- RC4-PUB1-END -->
