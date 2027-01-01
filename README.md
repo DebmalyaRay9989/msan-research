@@ -1,23 +1,76 @@
-# M-SAN Research 0.2.0rc1
+# M-SAN Research 0.2.0rc4
 
 Debmalya Ray · IIIT Bangalore
 
-**Release candidate for research evaluation.** The NumPy core evaluates five-level ordinal predictions and fits candidate offsets. The optional monitoring module evaluates distribution shifts in batches of scalar observations. Each module uses different inputs and has its own interpretation.
+This release candidate is for research evaluation. Monitoring is experimental and carries no validated statistical risk guarantee. Historical replay found nine adaptive-score differences. See VALIDATION.md.
 
-The monitoring module remains experimental. A historical replay found nine cases with numerical differences in the adaptive score. The current package has no validated statistical risk guarantee.
+## Installation
 
-## Install and run
+In a clean Python 3.12 or 3.13 environment, run `python -m pip install .` from this checkout. Then run `msan-research demo`.
 
+## Evaluate repeated observations
 
-From this directory in a clean Python 3.12 or 3.13 environment run
+Use one prespecified mode. The grouped command partitions units, fits offsets on all other groups, then evaluates each group once. If multiple rows describe one customer, use the same group ID. The underlying model must have been trained independently of these evaluation rows, or its logits must be valid out-of-sample predictions. This tool cannot undo earlier leakage.
+
+    msan-research grouped examples/grouped.csv --folds 5 --mode 5 --output grouped.json
+    msan-research grouped examples/grouped.csv --folds 5 --mode 5 --format html --output grouped.html
+
+Use a fresh filename for each invocation. These commands use the same seed by default. The bundled fixture contains 240 simulated measurements from 60 groups. Never use it as performance evidence for a real population.
+
+Python API
+
+    from msan_research import grouped_evaluate, render_html
+    result = grouped_evaluate(logits, labels, gradients, groups,
+                              folds=5, mode=5, seed=7001, repeats=2000)
+    print(result["paired"])
+    html = render_html(result)
+
+Sorted, normalized group IDs are randomly permuted and split into approximately equal group counts. Class frequencies and row counts may differ by fold. Every fold has separate offsets. An invalid held-out threshold order stops the evaluation. Reported performance is row-weighted. An accuracy gain of 0.02 is two percentage points. MAE reduction equals baseline minus adjusted MAE. Both measures favor adjustment when positive.
+
+The percentile interval samples whole groups with replacement, holding the paired predictions fixed and dividing each resampled sum by the sampled row count. It describes variability conditional on these predictions. It ignores the variability from refitting offsets and the dependence induced by shared calibration folds. Few groups can make the interval unstable. Use an independent evaluation set for confirmatory claims. Comparing multiple modes on the same test set introduces selection bias.
+
+The standalone benchmark now tests 100,000 input rows under two policies. Each row has one correctness flag and four strict comparisons. These one million checks are correlated. They do not represent a million independent examples. The faster unit test uses 4,096 rows.
+
+Use saved cumulative logits to check which five-level ordinal predictions are correct and how far they lie from a decision boundary. Compare a fixed offset policy with the original predictions on held-out groups. No training data, checkpoint or network service is needed for the included examples.
+
+## First report in three commands
+
+Use Python 3.12 or 3.13 in a fresh virtual environment. From the project folder run
 
 ```shell
 python -m pip install .
-python -m unittest -v test_package
 msan-research demo
+msan-research audit examples/test.csv --calibration examples/calibration.csv --mode 5 --output report.json
 ```
 
-The demo uses five synthetic observations. Expected counts are five correct and 4, 3, 2, 1 above the respective radii.
+The demo returns five correct decisions and counts of 4, 3, 2 and 1. The second example deliberately simulates a systematic shift. On the supplied toy data, 12 of 15 original predictions and 15 of 15 adjusted predictions are correct. These figures illustrate the API only. Use a new output filename on each run or omit --output to print JSON.
+
+## Bring your own CSV
+
+Use UTF-8 and this exact header and order.
+
+```csv
+group,label,gradient,l1,l2,l3,l4
+example-a,2,5,0.5,-0.5,-1.5,-2.5
+```
+
+Use a stable group identifier for the same underlying person or unit across splits. IDs are compared after trimming and case folding. A shared ID blocks fitting. This check cannot detect renumbered entities or label leakage. Use a separate inner validation split to choose a mode. Never optimize against the held-out report. The tool reads files into memory and outputs aggregate statistics and input SHA256 digests. Treat reports for small groups as sensitive.
+
+```python
+from msan_research import summarize
+r = summarize([[0.5, -0.5, -1.5, -2.5]], [2], [5.0])
+assert r["correct_above_count"] == [1, 1, 0, 0]
+```
+
+For the Python holdout API use evaluate_holdout(calibration, held_out, calibration_groups, held_out_groups, mode=5). Each split is a triple of logits, labels and gradient norms. The result includes baseline and adjusted summaries, offsets and group counts.
+
+## Interpret a result
+
+For adjusted logits q, prediction is one plus the number of positive entries. For a correct observation, the local margin is the smallest absolute q divided by the supplied gradient norm. At exactly 0.1 the 0.1 radius fails the strict comparison. The denominator of correct_above_rate is **all rows**. An incorrect row contributes zero. Confusion matrix rows are actual labels, columns predicted labels, both in order 1–5. MAE is measured in category steps. A report describes these inputs and does not establish future risk or global robustness.
+
+## Verify the implementation
+
+Run `python -m unittest -v test_package test_reports` and `python benchmark.py`. Windows users can also run Verify-MSAN.ps1 from the extracted source. The scalar reference uses exact fractions for binary-fraction inputs and power-of-two norms. It compares 1,000,000 flags on two fixed offset vectors. It does not validate the optimizer, arbitrary floating-point inputs or monitoring. See VALIDATION.md for the original monitoring limitations and CONTRIBUTING.md for full tests.
 
 ## Evaluate held-out predictions
 
@@ -105,3 +158,9 @@ For reproducible research, cite the version-specific DOI
 corresponding to the software version used.
 
 <!-- END MSAN ZENODO DOI -->
+
+
+
+## Exact ordinal evaluation
+
+Use the opt-in msan_research.exact_ordinal.evaluate with method="exact" or method="hybrid". These compare the stored binary64 inputs. The default top-level evaluator is separate. Run python -m unittest -v test_exact_candidate to check strict equality, small positive offsets and rejection of invalid inputs. This diagnostic does not establish global model robustness. This candidate is under review.

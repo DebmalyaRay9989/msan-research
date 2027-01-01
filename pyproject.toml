@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msan-research"
-version = "0.2.0rc1"
+version = "0.2.0rc4"
 description = "Ordinal margin diagnostics and experimental five-component shift monitoring"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -27,3 +27,6 @@ monitoring = ["scipy>=1.15,<2", "scikit-learn==1.8.0"]
 Repository = "https://github.com/DebmalyaRay9989/msan-research"
 Issues = "https://github.com/DebmalyaRay9989/msan-research/issues"
 Changelog = "https://github.com/DebmalyaRay9989/msan-research/blob/main/CHANGELOG.md"
+
+[tool.setuptools.package-data]
+msan_research = ["py.typed", "*.pyi"]

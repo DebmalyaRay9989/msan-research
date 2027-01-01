@@ -1,0 +1,6 @@
+from numpy import bool_, float64
+from numpy.typing import ArrayLike, NDArray
+from .report import summarize as summarize, evaluate_holdout as evaluate_holdout
+def evaluate(logits: ArrayLike, labels: ArrayLike, gradients: ArrayLike, offsets: ArrayLike = ...) -> tuple[NDArray[bool_], NDArray[bool_]]: ...
+def fit_candidate(logits: ArrayLike, labels: ArrayLike, gradients: ArrayLike, mode: int = ...) -> NDArray[float64]: ...
+from .grouped import grouped_evaluate as grouped_evaluate, render_html as render_html

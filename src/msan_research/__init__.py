@@ -24,3 +24,11 @@ def fit_candidate(logits, labels, gradients, mode=5):
     if type(mode) is not int or mode not in range(6):
         raise ValueError("Policy must be an integer from 0 to 5")
     return hapo.fit(*_inputs(logits, labels, gradients), mode)
+
+
+from .report import summarize, evaluate_holdout
+
+__all__ = ["evaluate", "fit_candidate", "summarize", "evaluate_holdout"]
+
+from .grouped import grouped_evaluate, render_html
+__all__ += ["grouped_evaluate", "render_html"]
