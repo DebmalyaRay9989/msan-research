@@ -1,6 +1,12 @@
 # Release notes
 
-## 0.2.0rc4 · Proposed
+## 0.2.0
+
+- Promote the RC4 implementation without changes to its algorithms.
+- Update installation, verification, licensing and citation guidance.
+- Keep shift monitoring experimental.
+
+## 0.2.0rc4
 
 ### Additional RC4 verification evidence
 

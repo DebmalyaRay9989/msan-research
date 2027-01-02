@@ -1,12 +1,55 @@
-# M-SAN Research 0.2.0rc4
+# M-SAN Research 0.2.0
 
 Debmalya Ray · IIIT Bangalore
 
-This release candidate is for research evaluation. Monitoring is experimental and carries no validated statistical risk guarantee. Historical replay found nine adaptive-score differences. See VALIDATION.md.
+M-SAN Research evaluates five-level ordinal predictions from frozen logits and gradient norms. It reports which predictions are correct, checks local margins at four radii and fits threshold offsets for held-out evaluation.
 
 ## Installation
 
-In a clean Python 3.12 or 3.13 environment, run `python -m pip install .` from this checkout. Then run `msan-research demo`.
+Use a clean Python 3.12 or 3.13 environment.
+
+```shell
+python -m pip install "msan-research==0.2.0"
+msan-research demo
+```
+
+For experimental monitoring, install `msan-research[monitoring]==0.2.0`. The release includes grouped evaluation, held-out reports and opt-in exact and hybrid ordinal diagnostics. Monitoring remains experimental.
+
+## Stable release verification
+
+The 0.2.0 wheel built from the source distribution passed 34 regression tests on Linux with Python 3.12.16 and NumPy 2.3.5. The installed package and direct wheel import each returned zero mismatches on the same 100,000 synthetic rows (seed 7001, two policies, 1,000,000 Boolean checks per mode). [Distribution hashes](https://github.com/DebmalyaRay9989/msan-research/blob/main/evidence/0.2.0/SHA256SUMS) identify the files on PyPI.
+
+## RC4 verification and scope
+
+The maintainer replayed the published RC4 wheel in a fresh Windows environment with Python 3.13, NumPy 2.6.0, SciPy 1.18.1, scikit-learn 1.8.0 and pandas 3.1.2. These results apply to **0.2.0rc4**.
+
+| Check | Observed result |
+| --- | --- |
+| Regression suite against the installed wheel | 34 of 34 passed |
+| Synthetic benchmark in both installed and direct-wheel modes | 100,000 rows, two offset policies, seed 7001 |
+| Comparisons against the scalar reference | 1,000,000 Boolean checks per mode, zero mismatches |
+| Tested and published wheels | All 13 Python source and type stub files matched byte for byte |
+| Historical regression and numerical review archives | 29 manifest entries verified |
+
+The [benchmark](https://github.com/DebmalyaRay9989/msan-research/blob/v0.2.0rc4/benchmark.py) compares one correctness flag and four margin flags per row and policy on restricted synthetic inputs. Both modes used the same cases with seed 7001. These checks share observations. They do not establish global robustness, optimizer correctness or monitoring performance.
+
+In a separate historical monitoring comparison, nine cases showed adaptive-score differences. No affected score crossed its decision cutoff. The cause remains unresolved. Monitoring carries no validated statistical risk guarantee. Independent review remains pending. No CODECHECK certificate has been issued.
+
+[Verification summary](https://github.com/DebmalyaRay9989/msan-research/blob/v0.2.0rc4/evidence/0.2.0rc4/VerificationSummary.json) · [Validation scope](https://github.com/DebmalyaRay9989/msan-research/blob/v0.2.0rc4/VALIDATION.md) · [Source repository](https://github.com/DebmalyaRay9989/msan-research)
+
+## Citation
+
+For 0.2.0, cite Debmalya Ray, *M-SAN Research*, version 0.2.0, [PyPI](https://pypi.org/project/msan-research/0.2.0/). The archived versions have separate identifiers.
+
+- **0.2.0rc4** — [10.5281/zenodo.25890541](https://doi.org/10.5281/zenodo.25890541)
+- **0.1.0** — [10.5281/zenodo.25707073](https://doi.org/10.5281/zenodo.25707073)
+- **All versions** — [10.5281/zenodo.25707072](https://doi.org/10.5281/zenodo.25707072)
+
+## Exact ordinal evaluation
+
+Use `msan_research.exact_ordinal.evaluate` with `method="exact"` or `method="hybrid"` to compare stored binary64 inputs. The default top-level evaluator is separate.
+
+The commands below that use example files, tests or build tools assume you are in the extracted source distribution.
 
 ## Evaluate repeated observations
 
@@ -128,7 +171,7 @@ def evaluate_batch(reference, labels, forest, policy, batch):
 - The gate uses float32 features. It escalates when the gate probability strictly exceeds the cutoff and the unrounded Fast ratio is at most one. Escalation uses the maximum of the Fast and Joint ratios. Detection requires a strict exceedance of the final threshold. The gate probability is a routing signal.
 - Invalid inputs and numerical failures may raise exceptions. Failed Joint optimization raises an error. The returned convergence flag refers to EM. Inspect it before interpreting the result.
 
-The candidate includes no frozen model or calibrated cutoffs. See [validation notes](https://github.com/DebmalyaRay9989/msan-research/blob/main/VALIDATION.md) for limitations.
+The package includes no frozen model or calibrated cutoffs. See [validation notes](https://github.com/DebmalyaRay9989/msan-research/blob/main/VALIDATION.md) for limitations.
 
 ## Build from source
 
@@ -137,48 +180,3 @@ Run `python -m pip install build` and `python -m build` from the source director
 ## Licensing
 
 Copyright © 2026 Debmalya Ray. The MIT license covers software, tests and code examples (LICENSE). The [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/) covers documentation prose (LICENSE-DOCS). Credit Debmalya Ray and identify any changes.
-
-<!-- BEGIN MSAN ZENODO DOI -->
-
-## Archived release and citation
-
-[![Zenodo DOI for 0.2.0rc4](https://zenodo.org/badge/DOI/10.5281/zenodo.25890541.svg)](https://doi.org/10.5281/zenodo.25890541)
-
-If you used **0.2.0rc4**, cite Debmalya Ray (2027), *M-SAN Research — Adaptive Ordinal Threshold Optimization and Latent-Space Margin Diagnostics*, version 0.2.0rc4, Zenodo. [10.5281/zenodo.25890541](https://doi.org/10.5281/zenodo.25890541)
-
-- [GitHub release](https://github.com/DebmalyaRay9989/msan-research/releases/tag/v0.2.0rc4) · [PyPI distribution](https://pypi.org/project/msan-research/0.2.0rc4/)
-- [Citation metadata](https://github.com/DebmalyaRay9989/msan-research/blob/main/CITATION.cff) · [BibTeX](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_CITATION.bib) · [Archive and licensing details](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_PUBLICATION.md)
-
-For research using [0.1.0](https://doi.org/10.5281/zenodo.25707073), cite that release separately.
-The [concept DOI](https://doi.org/10.5281/zenodo.25707072) covers all versions.
-
-<!-- END MSAN ZENODO DOI -->
-
-
-
-## Exact ordinal evaluation
-
-Use the opt-in msan_research.exact_ordinal.evaluate with method="exact" or method="hybrid". These compare the stored binary64 inputs. The default top-level evaluator is separate. Run python -m unittest -v test_exact_candidate to check strict equality, small positive offsets and rejection of invalid inputs. This diagnostic does not establish global model robustness. This candidate is under review.
-
-<!-- RC4-PUB1-BEGIN -->
-
-## Additional Windows verification
-
-M-SAN Research 0.2.0rc4 was locally evaluated on
-Windows with Python 3.13.11 and NumPy 2.6.0.
-
-| Verification | Result |
-|---|---:|
-| Source regression | 34/34 |
-| Installed-wheel regression | 34/34 |
-| Synthetic benchmark rows | 100,000 |
-| Boolean checks | 1,000,000 |
-| Observed mismatches | 0 |
-
-See the [verification evidence](evidence/0.2.0rc4/README.md)
-and structured verification summary for provenance and limitations.
-
-These are maintainer-reported local checks.
-Independent review and the full numerical audit remain pending.
-
-<!-- RC4-PUB1-END -->

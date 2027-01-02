@@ -20,9 +20,7 @@ keywords:
 license:
   - MIT
   - CC-BY-4.0
-url: "https://pypi.org/project/msan-research/0.2.0rc4/"
+url: "https://pypi.org/project/msan-research/0.2.0/"
 
-version: "0.2.0rc4"
-doi: "10.5281/zenodo.25890541"
+version: "0.2.0"
 date-released: "2027-01-02"
-commit: "70e406e7ca51a3f46e8ff57914b529c0f5112db9"
