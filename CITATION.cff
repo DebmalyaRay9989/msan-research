@@ -1,11 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite the software version used in your analysis."
-title: "M-SAN Research"
+title: "M-SAN Research — Adaptive Ordinal Threshold Optimization and Latent-Space Margin Diagnostics"
 type: software
 repository-code: "https://github.com/DebmalyaRay9989/msan-research"
 authors:
   - family-names: Ray
     given-names: Debmalya
+    orcid: "https://orcid.org/0000-0001-6616-6028"
     affiliation: IIIT Bangalore
 abstract: >-
   M-SAN Research evaluates five-level ordinal predictions using frozen logits
@@ -19,6 +20,9 @@ keywords:
 license:
   - MIT
   - CC-BY-4.0
-url: "https://pypi.org/project/msan-research/"
+url: "https://pypi.org/project/msan-research/0.2.0rc4/"
 
 version: "0.2.0rc4"
+doi: "10.5281/zenodo.25890541"
+date-released: "2027-01-02"
+commit: "70e406e7ca51a3f46e8ff57914b529c0f5112db9"

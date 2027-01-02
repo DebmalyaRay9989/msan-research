@@ -128,7 +128,7 @@ def evaluate_batch(reference, labels, forest, policy, batch):
 - The gate uses float32 features. It escalates when the gate probability strictly exceeds the cutoff and the unrounded Fast ratio is at most one. Escalation uses the maximum of the Fast and Joint ratios. Detection requires a strict exceedance of the final threshold. The gate probability is a routing signal.
 - Invalid inputs and numerical failures may raise exceptions. Failed Joint optimization raises an error. The returned convergence flag refers to EM. Inspect it before interpreting the result.
 
-The archived 0.1.0 DOI below applies only to the ordinal release. The candidate includes no frozen model or calibrated cutoffs. See [validation notes](https://github.com/DebmalyaRay9989/msan-research/blob/main/VALIDATION.md) for limitations.
+The candidate includes no frozen model or calibrated cutoffs. See [validation notes](https://github.com/DebmalyaRay9989/msan-research/blob/main/VALIDATION.md) for limitations.
 
 ## Build from source
 
@@ -142,20 +142,15 @@ Copyright © 2026 Debmalya Ray. The MIT license covers software, tests and code 
 
 ## Archived release and citation
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25707073.svg)](https://doi.org/10.5281/zenodo.25707073)
+[![Zenodo DOI for 0.2.0rc4](https://zenodo.org/badge/DOI/10.5281/zenodo.25890541.svg)](https://doi.org/10.5281/zenodo.25890541)
 
-M-SAN Research version 0.1.0 is archived on Zenodo.
+If you used **0.2.0rc4**, cite Debmalya Ray (2027), *M-SAN Research — Adaptive Ordinal Threshold Optimization and Latent-Space Margin Diagnostics*, version 0.2.0rc4, Zenodo. [10.5281/zenodo.25890541](https://doi.org/10.5281/zenodo.25890541)
 
-- Version-specific DOI: https://doi.org/10.5281/zenodo.25707073
-- Concept DOI: https://doi.org/10.5281/zenodo.25707072
-- Python distribution: https://pypi.org/project/msan-research/0.1.0/
-- Conda distribution: https://anaconda.org/debmalya.ray9989/msan-research
-- Citation metadata: [CITATION.cff](https://github.com/DebmalyaRay9989/msan-research/blob/main/CITATION.cff)
-- BibTeX citation: [ZENODO_CITATION.bib](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_CITATION.bib)
-- Archive and licensing details: [ZENODO_PUBLICATION.md](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_PUBLICATION.md)
+- [GitHub release](https://github.com/DebmalyaRay9989/msan-research/releases/tag/v0.2.0rc4) · [PyPI distribution](https://pypi.org/project/msan-research/0.2.0rc4/)
+- [Citation metadata](https://github.com/DebmalyaRay9989/msan-research/blob/main/CITATION.cff) · [BibTeX](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_CITATION.bib) · [Archive and licensing details](https://github.com/DebmalyaRay9989/msan-research/blob/main/ZENODO_PUBLICATION.md)
 
-For reproducible research, cite the version-specific DOI
-corresponding to the software version used.
+For research using [0.1.0](https://doi.org/10.5281/zenodo.25707073), cite that release separately.
+The [concept DOI](https://doi.org/10.5281/zenodo.25707072) covers all versions.
 
 <!-- END MSAN ZENODO DOI -->
 
