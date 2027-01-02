@@ -1,0 +1,43 @@
+{
+    "package":  "msan-research",
+    "version":  "0.2.0rc4",
+    "tested_commit":  "2913494d0aa7399b096e1b329caa96878906ddc2",
+    "evidence_type":  "maintainer_local_verification",
+    "environment":  {
+                        "platform":  "Windows",
+                        "python":  "3.13.11",
+                        "numpy":  "2.6.0",
+                        "scipy":  "1.18.1",
+                        "scikit_learn":  "1.8.0"
+                    },
+    "regression":  {
+                       "source_tests":  34,
+                       "source_status":  "PASS",
+                       "wheel_tests":  34,
+                       "wheel_status":  "PASS"
+                   },
+    "benchmark":  {
+                      "seed":  7001,
+                      "synthetic_rows":  100000,
+                      "policies":  2,
+                      "boolean_checks":  1000000,
+                      "mismatches":  0
+                  },
+    "numerical_audit_preparation":  {
+                                        "targets":  11,
+                                        "python_files":  7,
+                                        "functions":  24,
+                                        "review_locations":  61,
+                                        "syntax_status":  "PASS",
+                                        "mathematical_review":  "PENDING"
+                                    },
+    "provenance":  {
+                       "regression_archive_sha256":  "D09C288CDBEB617DBA10383FD614BC50F641275D846893905B3197DC2BCD08FE",
+                       "numerical_archive_sha256":  "7C401BF7E80DCD7540E1170C72E6D909C740A7391E7F7C1A83EB3813440CA769",
+                       "tested_wheel_sha256":  "A865E92C5236717D4BFA9948C0B58F00ED8F072F067DBD0EAD87408AF960773E",
+                       "raw_archives_publicly_available":  false
+                   },
+    "independent_review":  "PENDING",
+    "codecheck_certification":  "NOT_GRANTED",
+    "global_robustness_claim":  false
+}
